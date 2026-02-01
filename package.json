@@ -1,0 +1,18 @@
+{
+  "name": "mock-interview",
+  "type": "commonjs",
+  "version": "1.0.0",
+  "main": "main-fixed.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "NODE_ENV=development electron . --no-sandbox --disable-gpu --disable-dev-shm-usage --disable-software-rasterizer",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "electron": "^22.3.27",
+    "electron-reload": "^2.0.0-alpha.1"
+  }
+}

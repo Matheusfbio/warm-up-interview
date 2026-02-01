@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Interview Practice</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        .card { background: white; border-radius: 12px; padding: 30px; margin-bottom: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+        .header { text-align: center; color: white; margin-bottom: 30px; }
+        .header h1 { font-size: 2.5em; margin-bottom: 10px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 6px; cursor: pointer; margin: 8px; font-size: 16px; transition: all 0.3s; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-danger { background: #dc3545; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        .timer { font-size: 48px; font-weight: bold; text-align: center; margin: 20px 0; padding: 20px; background: #f8f9fa; border-radius: 8px; }
+        .timer.warning { background: #fff3cd; color: #856404; }
+        .timer.danger { background: #f8d7da; color: #721c24; }
+        .question { font-size: 20px; margin-bottom: 25px; line-height: 1.6; padding: 20px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid #007bff; }
+        .form-group { margin: 15px 0; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-control { padding: 10px; border: 2px solid #ddd; border-radius: 6px; width: 100%; font-size: 16px; }
+        .progress { background: #e9ecef; border-radius: 10px; height: 24px; margin: 20px 0; overflow: hidden; }
+        .progress-bar { background: linear-gradient(90deg, #007bff, #0056b3); height: 100%; transition: width 0.5s ease; color: white; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .hidden { display: none; }
+        .recording { color: #dc3545; font-weight: bold; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .stat-card { background: #f8f9fa; padding: 15px; border-radius: 8px; text-align: center; }
+        .stat-number { font-size: 24px; font-weight: bold; color: #007bff; }
+        .tips { background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 8px; padding: 20px; margin: 20px 0; }
+        .tips h4 { color: #0c5460; margin-bottom: 15px; }
+        .tips ul { margin-left: 20px; }
+        .tips li { margin-bottom: 8px; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎤 Mock Interview Practice</h1>
+            <p>Improve your interview skills with timed practice sessions</p>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setup-screen" class="card">
+            <h2>Interview Setup</h2>
+            <div class="form-group">
+                <label for="category-select">Select Question Category:</label>
+                <select id="category-select" class="form-control">
+                    <option value="technical">Technical Questions</option>
+                    <option value="behavioral">Behavioral Questions</option>
+                    <option value="general">General Questions</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="time-select">Time per Question:</label>
+                <select id="time-select" class="form-control">
+                    <option value="2">2 minutes</option>
+                    <option value="3">3 minutes</option>
+                    <option value="5">5 minutes</option>
+                </select>
+            </div>
+            <button id="start-btn" class="btn btn-primary">🚀 Start Interview</button>
+        </div>
+
+        <!-- Interview Screen -->
+        <div id="interview-screen" class="hidden">
+            <div class="card">
+                <div class="progress">
+                    <div id="progress-bar" class="progress-bar" style="width: 0%">Question 1 of 5</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div id="timer" class="timer">03:00</div>
+                <div id="question" class="question">Loading question...</div>
+                <div style="text-align: center;">
+                    <button id="record-btn" class="btn btn-success">🎤 Start Recording</button>
+                    <button id="next-btn" class="btn btn-primary" disabled>Next Question ➡️</button>
+                    <button id="end-btn" class="btn btn-danger">End Interview</button>
+                </div>
+                <div id="recording-status" class="hidden recording" style="text-align: center; margin-top: 15px;">
+                    🔴 Recording in progress...
+                </div>
+                <div id="video-preview" class="hidden" style="text-align: center; margin-top: 15px;">
+                    <video id="preview-video" width="300" height="200" autoplay muted style="border-radius: 8px; border: 2px solid #007bff;"></video>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden">
+            <div class="card">
+                <h2>🎉 Interview Complete!</h2>
+                <div id="results-summary"></div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button id="restart-btn" class="btn btn-primary">🔄 Start New Interview</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class MockInterviewApp {
+            constructor() {
+                this.questions = {
+                    technical: [
+                        "Explain the difference between let, const, and var in JavaScript.",
+                        "What is the time complexity of binary search and how would you implement it?",
+                        "How would you design a REST API for a social media platform?",
+                        "Explain the concept of closures in programming with an example.",
+                        "What are the SOLID principles and why are they important?"
+                    ],
+                    behavioral: [
+                        "Tell me about a time you faced a challenging problem at work and how you solved it.",
+                        "Describe a situation where you had to work with a difficult team member.",
+                        "How do you handle tight deadlines and pressure?",
+                        "Give an example of when you showed leadership in a project.",
+                        "Tell me about a time you failed and what you learned from it."
+                    ],
+                    general: [
+                        "Why do you want to work for our company?",
+                        "Where do you see yourself in 5 years?",
+                        "What are your greatest strengths and weaknesses?",
+                        "Why are you leaving your current job?",
+                        "What motivates you in your work?"
+                    ]
+                };
+                
+                this.currentCategory = 'technical';
+                this.timePerQuestion = 3;
+                this.currentQuestionIndex = 0;
+                this.timer = null;
+                this.timeLeft = 0;
+                this.isRecording = false;
+                this.responses = [];
+                this.mediaRecorder = null;
+                this.recordedChunks = [];
+                
+                this.initializeElements();
+                this.bindEvents();
+            }
+
+            initializeElements() {
+                this.setupScreen = document.getElementById('setup-screen');
+                this.interviewScreen = document.getElementById('interview-screen');
+                this.resultsScreen = document.getElementById('results-screen');
+                this.categorySelect = document.getElementById('category-select');
+                this.timeSelect = document.getElementById('time-select');
+                this.startBtn = document.getElementById('start-btn');
+                this.timerDisplay = document.getElementById('timer');
+                this.questionDisplay = document.getElementById('question');
+                this.recordBtn = document.getElementById('record-btn');
+                this.nextBtn = document.getElementById('next-btn');
+                this.endBtn = document.getElementById('end-btn');
+                this.recordingStatus = document.getElementById('recording-status');
+                this.videoPreview = document.getElementById('video-preview');
+                this.previewVideo = document.getElementById('preview-video');
+                this.progressBar = document.getElementById('progress-bar');
+                this.resultsSummary = document.getElementById('results-summary');
+                this.restartBtn = document.getElementById('restart-btn');
+            }
+
+            bindEvents() {
+                this.startBtn.addEventListener('click', () => this.startInterview());
+                this.recordBtn.addEventListener('click', () => this.toggleRecording());
+                this.nextBtn.addEventListener('click', () => this.nextQuestion());
+                this.endBtn.addEventListener('click', () => this.endInterview());
+                this.restartBtn.addEventListener('click', () => this.restart());
+            }
+
+            startInterview() {
+                this.currentCategory = this.categorySelect.value;
+                this.timePerQuestion = parseInt(this.timeSelect.value);
+                this.currentQuestionIndex = 0;
+                this.responses = [];
+                
+                this.setupScreen.classList.add('hidden');
+                this.interviewScreen.classList.remove('hidden');
+                
+                this.loadQuestion();
+                this.startTimer();
+            }
+
+            loadQuestion() {
+                const questions = this.questions[this.currentCategory];
+                const question = questions[this.currentQuestionIndex];
+                
+                this.questionDisplay.textContent = question;
+                
+                const progress = ((this.currentQuestionIndex + 1) / questions.length) * 100;
+                this.progressBar.style.width = `${progress}%`;
+                this.progressBar.textContent = `Question ${this.currentQuestionIndex + 1} of ${questions.length}`;
+                
+                this.nextBtn.disabled = true;
+                this.isRecording = false;
+                this.recordBtn.textContent = '🎤 Start Recording';
+                this.recordBtn.className = 'btn btn-success';
+                this.recordingStatus.classList.add('hidden');
+                this.videoPreview.classList.add('hidden');
+            }
+
+            startTimer() {
+                this.timeLeft = this.timePerQuestion * 60;
+                this.updateTimerDisplay();
+                
+                this.timer = setInterval(() => {
+                    this.timeLeft--;
+                    this.updateTimerDisplay();
+                    
+                    if (this.timeLeft <= 0) {
+                        this.timeUp();
+                    }
+                }, 1000);
+            }
+
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.timeLeft / 60);
+                const seconds = this.timeLeft % 60;
+                this.timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                this.timerDisplay.className = 'timer';
+                if (this.timeLeft <= 30) {
+                    this.timerDisplay.className = 'timer danger';
+                } else if (this.timeLeft <= 60) {
+                    this.timerDisplay.className = 'timer warning';
+                }
+            }
+
+            async toggleRecording() {
+                if (!this.isRecording) {
+                    await this.startRecording();
+                } else {
+                    this.stopRecording();
+                }
+            }
+
+            async startRecording() {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: true, 
+                        audio: true 
+                    });
+                    
+                    // Show preview
+                    this.previewVideo.srcObject = stream;
+                    this.videoPreview.classList.remove('hidden');
+                    
+                    this.recordedChunks = [];
+                    this.mediaRecorder = new MediaRecorder(stream);
+                    
+                    this.mediaRecorder.ondataavailable = (event) => {
+                        if (event.data.size > 0) {
+                            this.recordedChunks.push(event.data);
+                        }
+                    };
+                    
+                    this.mediaRecorder.onstop = () => {
+                        const blob = new Blob(this.recordedChunks, { type: 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        
+                        // Save recording info
+                        this.responses.push({
+                            question: this.questions[this.currentCategory][this.currentQuestionIndex],
+                            timeUsed: (this.timePerQuestion * 60) - this.timeLeft,
+                            completed: true,
+                            recordingUrl: url,
+                            recordingBlob: blob
+                        });
+                        
+                        // Hide preview and stop stream
+                        this.videoPreview.classList.add('hidden');
+                        this.previewVideo.srcObject = null;
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    this.mediaRecorder.start();
+                    this.isRecording = true;
+                    this.recordBtn.textContent = '⏹️ Stop Recording';
+                    this.recordBtn.className = 'btn btn-danger';
+                    this.recordingStatus.classList.remove('hidden');
+                    
+                } catch (error) {
+                    alert('Camera/microphone access denied. Please allow permissions and try again.');
+                    console.error('Recording error:', error);
+                }
+            }
+
+            stopRecording() {
+                if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
+                    this.mediaRecorder.stop();
+                }
+                
+                this.isRecording = false;
+                this.recordBtn.textContent = '🎤 Start Recording';
+                this.recordBtn.className = 'btn btn-success';
+                this.recordingStatus.classList.add('hidden');
+                this.nextBtn.disabled = false;
+            }
+
+            timeUp() {
+                clearInterval(this.timer);
+                
+                if (this.isRecording) {
+                    this.stopRecording();
+                } else {
+                    this.responses.push({
+                        question: this.questions[this.currentCategory][this.currentQuestionIndex],
+                        timeUsed: this.timePerQuestion * 60,
+                        completed: false
+                    });
+                    this.nextBtn.disabled = false;
+                }
+                
+                alert('⏰ Time\'s up for this question!');
+            }
+
+            nextQuestion() {
+                clearInterval(this.timer);
+                this.currentQuestionIndex++;
+                
+                if (this.currentQuestionIndex >= this.questions[this.currentCategory].length) {
+                    this.showResults();
+                } else {
+                    this.loadQuestion();
+                    this.startTimer();
+                }
+            }
+
+            endInterview() {
+                if (confirm('Are you sure you want to end the interview?')) {
+                    clearInterval(this.timer);
+                    this.showResults();
+                }
+            }
+
+            showResults() {
+                this.interviewScreen.classList.add('hidden');
+                this.resultsScreen.classList.remove('hidden');
+                
+                const completedQuestions = this.responses.filter(r => r.completed).length;
+                const totalTime = this.responses.reduce((sum, r) => sum + r.timeUsed, 0);
+                const avgTime = this.responses.length > 0 ? totalTime / this.responses.length : 0;
+                
+                let recordingsHtml = '';
+                this.responses.forEach((response, index) => {
+                    if (response.recordingUrl) {
+                        recordingsHtml += `
+                            <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                <h5>Question ${index + 1}: ${response.question.substring(0, 50)}...</h5>
+                                <video controls width="300" style="margin: 5px 0;">
+                                    <source src="${response.recordingUrl}" type="video/webm">
+                                </video>
+                                <br>
+                                <a href="${response.recordingUrl}" download="interview-q${index + 1}.webm" class="btn btn-secondary">Download</a>
+                            </div>
+                        `;
+                    }
+                });
+                
+                this.resultsSummary.innerHTML = `
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-number">${completedQuestions}</div>
+                            <div>Questions Answered</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${this.responses.length}</div>
+                            <div>Total Questions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${Math.round(avgTime)}s</div>
+                            <div>Avg Response Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">${Math.round((completedQuestions / this.responses.length) * 100)}%</div>
+                            <div>Completion Rate</div>
+                        </div>
+                    </div>
+                    
+                    <h4>📹 Your Recordings:</h4>
+                    ${recordingsHtml || '<p>No recordings available.</p>'}
+                    
+                    <div class="tips">
+                        <h4>💡 Tips for Improvement:</h4>
+                        <ul>
+                            <li>Practice speaking clearly and at a moderate pace</li>
+                            <li>Use the STAR method (Situation, Task, Action, Result) for behavioral questions</li>
+                            <li>Prepare specific examples from your experience beforehand</li>
+                            <li>Practice with a timer to improve your pacing</li>
+                            <li>Record yourself to identify areas for improvement</li>
+                        </ul>
+                    </div>
+                `;
+            }
+
+            restart() {
+                this.resultsScreen.classList.add('hidden');
+                this.setupScreen.classList.remove('hidden');
+                clearInterval(this.timer);
+            }
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new MockInterviewApp();
+        });
+    </script>
+</body>
+</html>
